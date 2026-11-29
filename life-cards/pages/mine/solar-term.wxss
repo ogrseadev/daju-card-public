@@ -1,0 +1,48 @@
+/* 时令（「我的」月历）——独立文件，避免触碰 mine.wxss 的尺寸声明基线。
+   节气当天加一个极小角标；日详情一行显示当天的一句生活提示，切一天必换。
+   「往后看」胶囊一次跳到未来半年内的某一天。都不做卡片。 */
+
+/* 角标放左上角：避开右上角的状态圆点与底部「今天」小圆点 */
+.cal-term {
+    position: absolute;
+    top: 5rpx;
+    left: 6rpx;
+    font-size: 17rpx;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.day-term {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    margin-top: 12rpx;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.day-term-name {
+    font-size: 21rpx;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.day-term-hou {
+    font-size: 21rpx;
+    color: var(--ink-3);
+    font-weight: 500;
+}
+
+.day-term-sep {
+    font-size: 21rpx;
+    color: var(--ink-3);
+    margin: 0 8rpx;
+}
+
+.day-term-text {
+    font-size: 21rpx;
+    color: var(--ink-2);
+    font-weight: 500;
+}

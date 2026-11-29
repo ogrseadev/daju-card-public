@@ -1,0 +1,73 @@
+/* 翻面动作的几种走法：每次划卡随机选一种，连续两张不重复。
+   设计约束（留白 + 动效克制）：
+   1) 只动 transform，GPU 加速，不引入颜色闪烁 / 弹跳 / 音效；
+   2) 时长沿用既有 460ms 量级，不额外拉长等待；
+   3) 每一种的 100% 终态都必须是 rotateY(180deg)，与 .card-inner.is-flipped 一致，
+      卡背文字才永远正向、backface-visibility 不会露馅；
+   4) 中间帧才走不同路径（轻抬 / 歪头 / 蓄力 / 收拢），安静但每次都不一样。
+   独立文件：避免改动 index.wxss 的尺寸声明，三页尺寸基线不受影响。 */
+
+.card-inner.flip-classic {
+    animation: flip-classic 460ms cubic-bezier(.4, 0, .2, 1) forwards;
+}
+
+.card-inner.flip-lift {
+    animation: flip-lift 480ms cubic-bezier(.22, .68, .32, 1) forwards;
+}
+
+.card-inner.flip-tilt {
+    animation: flip-tilt 500ms cubic-bezier(.4, 0, .2, 1) forwards;
+}
+
+.card-inner.flip-swing {
+    animation: flip-swing 500ms cubic-bezier(.34, .8, .4, 1) forwards;
+}
+
+.card-inner.flip-soft {
+    animation: flip-soft 520ms cubic-bezier(.4, 0, .2, 1) forwards;
+}
+
+/* 标准：干净地沿 Y 轴翻过去（保留原味，作为随机池里的一个基准） */
+@keyframes flip-classic {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(180deg); }
+}
+
+/* 轻抬：先微微浮起一点再翻，像把纸从桌上拿起来 */
+@keyframes flip-lift {
+    0%   { transform: translateY(0) scale(1) rotateY(0deg); }
+    32%  { transform: translateY(-26rpx) scale(1.035) rotateY(22deg); }
+    100% { transform: rotateY(180deg); }
+}
+
+/* 歪头：翻到一半带一点 Z 轴倾斜，收尾归正 */
+@keyframes flip-tilt {
+    0%   { transform: rotateY(0deg) rotateZ(0deg) scale(1); }
+    48%  { transform: rotateY(88deg) rotateZ(-5deg) scale(.97); }
+    100% { transform: rotateY(180deg); }
+}
+
+/* 蓄力：先朝反方向让一下，再甩过去 */
+@keyframes flip-swing {
+    0%   { transform: rotateY(0deg); }
+    20%  { transform: rotateY(-14deg); }
+    100% { transform: rotateY(180deg); }
+}
+
+/* 收拢：翻到侧面时轻轻缩一下，展开时回到原尺寸 */
+@keyframes flip-soft {
+    0%   { transform: rotateY(0deg) scale(1); }
+    50%  { transform: rotateY(92deg) scale(.93); }
+    100% { transform: rotateY(180deg); }
+}
+
+/* 尊重系统「减少动态效果」：路径不变，直接落到终态 */
+@media (prefers-reduced-motion: reduce) {
+    .card-inner.flip-classic,
+    .card-inner.flip-lift,
+    .card-inner.flip-tilt,
+    .card-inner.flip-swing,
+    .card-inner.flip-soft {
+        animation-duration: 1ms;
+    }
+}

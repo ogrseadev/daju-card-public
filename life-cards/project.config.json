@@ -1,0 +1,14 @@
+{
+  "description": "大橘卡片 - 卡片记录小程序",
+  "setting": {
+    "bundle": false,
+    "es6": true,
+    "minified": true,
+    "postcss": true,
+    "urlCheck": true
+  },
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "daju-card",
+  "miniprogramRoot": "./"
+}

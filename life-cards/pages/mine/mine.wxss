@@ -1,0 +1,597 @@
+@import "solar-term.wxss";
+
+.head {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 44rpx;
+}
+
+.head-title {
+    font-size: 46rpx;
+    letter-spacing: 4rpx;
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.block {
+    padding: 32rpx 30rpx;
+    margin-bottom: 48rpx;
+}
+
+.block-label {
+    display: block;
+    font-size: 22rpx;
+    letter-spacing: 2rpx;
+    color: var(--ink-3);
+    font-weight: 500;
+}
+
+.profile-text {
+    display: block;
+    margin-top: 20rpx;
+    font-size: 28rpx;
+    line-height: 1.7;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.edit-btn {
+    display: inline-block;
+    margin-top: 28rpx;
+    padding: 12rpx 30rpx;
+    border: 1rpx solid var(--line);
+    border-radius: 999rpx;
+    background: var(--paper-2);
+}
+
+.edit-text {
+    font-size: 24rpx;
+    letter-spacing: 2rpx;
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.entry-row {
+    margin-top: 28rpx;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.entry-row .edit-btn {
+    margin-top: 0;
+    margin-right: 16rpx;
+    margin-bottom: 12rpx;
+}
+
+.entry-note {
+    display: block;
+    margin-top: 8rpx;
+    font-size: 21rpx;
+    line-height: 1.7;
+    color: var(--ink-3);
+    font-weight: 500;
+}
+
+.section {
+    margin-bottom: 52rpx;
+}
+
+.section-title {
+    display: block;
+    margin-bottom: 28rpx;
+    font-size: 32rpx;
+    letter-spacing: 2rpx;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* ---------- 日历 ---------- */
+
+.calendar {
+    position: relative;
+    padding: 28rpx 24rpx 24rpx;
+}
+
+.cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24rpx;
+}
+
+.cal-arrow {
+    width: 64rpx;
+    height: 64rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--paper-2);
+}
+
+.cal-arrow-text {
+    font-size: 34rpx;
+    line-height: 1;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.cal-title {
+    font-size: 28rpx;
+    letter-spacing: 0;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.cal-week {
+    display: flex;
+    margin-bottom: 8rpx;
+}
+
+.cal-week-cell {
+    flex: 1;
+    text-align: center;
+    font-size: 20rpx;
+    color: var(--ink-3);
+    font-weight: 500;
+}
+
+.cal-grid {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.cal-cell {
+    position: relative;
+    box-sizing: border-box;
+    width: 14.2857%;
+    height: 76rpx;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1rpx solid transparent;
+    border-radius: 12rpx;
+}
+
+.cal-day {
+    font-size: 24rpx;
+    color: var(--ink-2);
+    font-weight: 500;
+}
+
+.cal-cell.is-empty .cal-day {
+    color: transparent;
+}
+
+/* 今天：永远可见的专属标记（数字下方小圆点），不与“选中”的填充态混淆。
+   即便今天没被点选，也能一眼看出哪天是今天。 */
+.cal-cell.is-today .cal-day {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.cal-cell.is-today::after {
+    content: "";
+    position: absolute;
+    bottom: 11rpx;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8rpx;
+    height: 8rpx;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+/* 选中（点选的某天）：填充淡蓝底 + 描边，和“今天”的小圆点区分开 */
+.cal-cell.is-picked {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.cal-cell.is-picked .cal-day {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* 日历每日完成状态：右上角小角标，实心=留过，空心=还没留（不考核、不催促） */
+.cal-status {
+    position: absolute;
+    top: 7rpx;
+    right: 7rpx;
+    width: 16rpx;
+    height: 16rpx;
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+
+.cal-status.is-done {
+    background: var(--mint);
+}
+
+.cal-status.is-none {
+    background: transparent;
+    border: 2rpx solid var(--line);
+}
+
+.cal-legend {
+    display: flex;
+    align-items: center;
+    margin-top: 18rpx;
+    padding-left: 4rpx;
+}
+
+.cal-legend-item {
+    display: flex;
+    align-items: center;
+    margin-right: 28rpx;
+}
+
+.cal-legend-text {
+    margin-left: 10rpx;
+    font-size: 20rpx;
+    color: var(--ink-3);
+    font-weight: var(--fw-base);
+}
+
+/* 回到今天：日历卡片底部靠右的胶囊按钮，沿用 .edit-btn 那套冷调描边 + 蓝字审美。
+   放在 .cal-today-wrap 里靠右对齐，回到正常文档流，避免和图例在右下角重叠 */
+.cal-today-wrap {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16rpx;
+}
+
+.cal-today-btn {
+    padding: 10rpx 22rpx;
+    border: 1rpx solid var(--line);
+    border-radius: 999rpx;
+    background: var(--paper-2);
+    color: var(--accent);
+    font-size: 22rpx;
+    font-weight: var(--fw-strong);
+    letter-spacing: 1rpx;
+    line-height: 1.4;
+}
+
+/* 已在今天：变灰、点击无动作，仅作状态提示 */
+.cal-today-btn.is-off {
+    color: var(--ink-3);
+    background: var(--paper-2);
+    border-color: var(--line-soft);
+    opacity: 0.55;
+}
+
+/* 今天态：在日历卡片上叠一层偏蓝的柔光阴影，呼应“选中/强调”那套视觉，不加任何尺寸变化 */
+.calendar.is-today {
+    border-color: var(--accent);
+    box-shadow: 0 6rpx 18rpx rgba(22, 107, 192, 0.16);
+}
+
+.day-panel {
+    margin-top: 28rpx;
+}
+
+/* 这天没划过卡时整块日期面板不渲染，不再留空态文字与占位。
+   day-grid / day-tile-* 已改为共用首页 summary-* 缩略卡样式（见文件末尾） */
+
+/* ---------- 兑换：一个总区块，按累计不按天 ---------- */
+
+.exchange {
+    padding: 28rpx 26rpx;
+}
+
+.tier-row {
+    display: flex;
+    flex-direction: column;
+}
+
+.tier {
+    display: flex;
+    flex-direction: column;
+    padding: 20rpx 0;
+    border-top: 1rpx solid var(--line-soft);
+}
+
+.tier-main {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tier-label {
+    font-size: 26rpx;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* 可兑时按钮用实心蓝底，比淡描边更容易被看见 */
+.tier-action {
+    padding: 12rpx 34rpx;
+    border-radius: 999rpx;
+    background: var(--accent);
+    box-shadow: 0 6rpx 16rpx rgba(46, 124, 246, 0.22);
+}
+
+.action-text {
+    font-size: 24rpx;
+    letter-spacing: 2rpx;
+    color: var(--paper);
+    font-weight: 600;
+}
+
+.tier-wait {
+    font-size: 22rpx;
+    color: var(--ink-3);
+    font-weight: 500;
+}
+
+.tier-rule {
+    display: block;
+    margin-top: 10rpx;
+    font-size: 20rpx;
+    line-height: 1.5;
+    color: var(--ink-3);
+    font-weight: 500;
+}
+
+/* ---------- 兑换揭晓：3D 翻面 ---------- */
+
+.reward {
+    perspective: 1200rpx;
+}
+
+.flip {
+    position: relative;
+    width: 100%;
+    height: 340rpx;
+    transform-style: preserve-3d;
+    transform: rotateY(0deg);
+    animation: flip-reveal 400ms ease-out forwards;
+}
+
+.flip-face {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 40rpx 36rpx;
+    display: flex;
+    flex-direction: column;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.flip-back {
+    align-items: center;
+    justify-content: center;
+    transform: rotateY(0deg);
+}
+
+.flip-front {
+    justify-content: center;
+    transform: rotateY(180deg);
+}
+
+.flip-back-text {
+    font-size: 40rpx;
+    letter-spacing: 8rpx;
+    color: var(--ink-3);
+    font-weight: 700;
+}
+
+.reward-name {
+    display: block;
+    font-size: 34rpx;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.reward-front {
+    display: block;
+    margin-top: 22rpx;
+    font-size: 26rpx;
+    line-height: 1.7;
+    color: var(--ink-2);
+    font-weight: 500;
+}
+
+.reward-back {
+    display: block;
+    margin-top: 16rpx;
+    font-size: 24rpx;
+    line-height: 1.7;
+    color: var(--ink-3);
+    font-weight: 500;
+}
+
+@keyframes flip-reveal {
+    0%, 15% {
+        transform: rotateY(0deg);
+    }
+    100% {
+        transform: rotateY(180deg);
+    }
+}
+
+/* ---------- 兑换揭晓：居中浮层弹框（替换原底部行内揭晓） ---------- */
+
+.ex-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ex-modal-mask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(22, 38, 58, 0.55);
+    animation: ex-fade 220ms ease-out both;
+}
+
+.ex-card {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 600rpx;
+    animation: ex-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ex-flipwrap {
+    width: 100%;
+    height: 340rpx;
+    perspective: 1200rpx;
+}
+
+.ex-close {
+    margin-top: 44rpx;
+    padding: 16rpx 60rpx;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1rpx solid rgba(255, 255, 255, 0.45);
+    animation: ex-fade 260ms ease-out 120ms both;
+}
+
+.ex-close-text {
+    font-size: 26rpx;
+    letter-spacing: 6rpx;
+    color: #FFFFFF;
+    font-weight: 500;
+}
+
+/* 浮层内的光点层要压在卡片之上（.ex-card 的 z-index 为 2，这里设更高） */
+.ex-modal .burst-layer {
+    z-index: 3;
+}
+
+@keyframes ex-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes ex-pop {
+    from { opacity: 0; transform: scale(0.92) translateY(14rpx); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ---------- 共用「今天划过的」缩略卡样式（与首页 index.wxss 完全一致） ---------- */
+
+.summary {
+    margin: 44rpx 0 10rpx;
+    padding-top: 30rpx;
+    border-top: 1rpx solid var(--line-soft);
+}
+
+.summary-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 20rpx;
+}
+
+.summary-title {
+    font-size: 28rpx;
+    color: var(--ink);
+    font-weight: var(--fw-strong);
+    letter-spacing: 1rpx;
+}
+
+.summary-note {
+    font-size: 20rpx;
+    color: var(--ink-3);
+    font-weight: var(--fw-base);
+    letter-spacing: 0;
+}
+
+.summary-row {
+    width: 100%;
+    white-space: nowrap;
+}
+
+.summary-card {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    width: 148rpx;
+    margin-right: 14rpx;
+    border: 1rpx solid var(--line);
+    border-radius: 14rpx;
+    background: var(--paper);
+    box-sizing: border-box;
+    overflow: hidden;
+    vertical-align: top;
+}
+
+/* 缩略图占上方，文字统一移到图片下方居中：可换行、满两行截断 */
+.summary-thumb {
+    position: relative;
+    width: 100%;
+    height: 150rpx;
+    overflow: hidden;
+}
+
+.summary-art {
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0.72;
+}
+
+.summary-caption {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56rpx;
+    padding: 8rpx 6rpx 10rpx;
+    box-sizing: border-box;
+}
+
+.summary-name {
+    font-size: 20rpx;
+    line-height: 1.3;
+    color: var(--ink);
+    font-weight: var(--fw-strong);
+    text-align: center;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+/* 状态角标：替代原 summary-state 文字 */
+.summary-badge {
+    position: absolute;
+    top: 10rpx;
+    right: 10rpx;
+    width: 38rpx;
+    height: 38rpx;
+    filter: drop-shadow(0 1rpx 3rpx rgba(0, 0, 0, 0.22));
+}
+
+.summary-revisit {
+    position: absolute;
+    top: 10rpx;
+    left: 10rpx;
+    width: 38rpx;
+    height: 38rpx;
+    filter: drop-shadow(0 1rpx 3rpx rgba(0, 0, 0, 0.22));
+}
+
+/* 没划过的卡不再进这个列表，所以不再需要半透明的「阴影」态：
+   缩略图里出现的每一张都是真正划过的。 */
+

@@ -1,0 +1,133 @@
+<view class="page-shell">
+    <view class="head">
+        <text class="serif head-title">生活碎片</text>
+        <text class="head-note">今天想经过的，不用交作业</text>
+    </view>
+
+    <!-- 今天的决定：置顶；与首页「今天划过的」同款缩略卡（图在上、名在下、状态角标在图右上） -->
+    <view class="section-block" wx:if="{{showHint}}">
+        <text class="block-label">今天的决定</text>
+        <scroll-view scroll-x class="mini-row">
+            <view class="mini-card card-surface {{item.leaving ? 'is-leaving' : ''}}"
+                  wx:for="{{todayCards}}" wx:key="key"
+                  data-index="{{index}}" bindtap="onTapCard">
+                <view class="mini-thumb">
+                    <image class="mini-art"
+                           src="{{item.art ? item.art : '/images/cat-' + item.category + '.jpg'}}"
+                           mode="aspectFill" lazy-load />
+                    <image class="mini-badge" src="{{item.badge}}" />
+                </view>
+                <view class="mini-caption">
+                    <text class="mini-name">{{item.name}}</text>
+                </view>
+            </view>
+        </scroll-view>
+        <text class="hint-text">上滑（做了）/ 下滑（今天不做）的决定可以收回，回到今天的牌里（点一下重置）</text>
+    </view>
+
+    <!-- 我加的卡：与「今天的决定」、首页「今天划过的」同款缩略卡，网格排布 -->
+    <view class="section-block">
+        <text class="block-label">我加的卡</text>
+        <view class="my-grid">
+            <view class="my-tile card-surface {{item.active ? 'is-on' : ''}}"
+                  wx:for="{{myCards}}" wx:key="id"
+                  data-id="{{item.id}}" bindtap="onToggleMy" bindlongpress="onRemoveMy">
+                <view class="my-thumb">
+                    <image class="my-art"
+                           src="{{item.art ? item.art : '/images/cat-' + item.category + '.jpg'}}"
+                           mode="aspectFill" lazy-load />
+                    <view class="my-dot {{item.active ? 'is-in' : 'is-out'}}"></view>
+                </view>
+                <view class="my-caption">
+                    <text class="mini-name">{{item.name}}</text>
+                </view>
+            </view>
+            <!-- 加一张：与缩略卡同尺寸、虚线占位格 -->
+            <view class="my-tile my-add" bindtap="onOpenPicker">
+                <text class="my-add-plus">＋</text>
+                <text class="my-add-text">加一张</text>
+            </view>
+        </view>
+        <text wx:if="{{!hasMyCards}}" class="my-empty">还没有加卡片</text>
+        <text class="my-tip">点一下放进今天的牌里，再点一下收回 · 长按可移除</text>
+    </view>
+
+    <view class="section-block" wx:if="{{hasBlindCard}}">
+        <text class="block-label">路过的一张</text>
+        <view class="blind-row card-surface" bindtap="onBlindTap">
+            <view class="blind-row-mark"></view>
+            <text class="blind-row-tip">点一下回今天</text>
+        </view>
+    </view>
+
+    <view wx:if="{{showPicker}}" class="picker-mask" bindtap="onClosePicker">
+        <view class="picker-panel" catchtap="onPickerNoop">
+            <view class="picker-head">
+                <text class="serif picker-title">加一张卡</text>
+                <view class="picker-close" bindtap="onClosePicker">
+                    <text class="picker-close-text">×</text>
+                </view>
+            </view>
+            <view class="picker-tabs">
+                <view class="picker-tab {{pickerTab === 'pool' ? 'is-on' : ''}}" data-tab="pool" bindtap="onPickerTab">
+                    <text class="picker-tab-text">从卡片里挑</text>
+                </view>
+                <view class="picker-tab {{pickerTab === 'create' ? 'is-on' : ''}}" data-tab="create" bindtap="onPickerTab">
+                    <text class="picker-tab-text">自己写一张</text>
+                </view>
+            </view>
+
+            <scroll-view wx:if="{{pickerTab === 'pool'}}" scroll-y class="pool-list">
+                <view class="pool-row card-surface {{item.added ? 'is-added' : ''}}"
+                      wx:for="{{poolCards}}" wx:key="id"
+                      data-id="{{item.id}}" bindtap="onPickBuiltin">
+                    <text class="serif pool-name">{{item.name}}</text>
+                    <text class="pool-front">{{item.front}}</text>
+                    <text class="pool-flag">{{item.added ? '已加' : '+'}}</text>
+                </view>
+            </scroll-view>
+
+            <view wx:else class="create-form">
+                <text class="field-label">给它起个名字</text>
+                <input class="field-input" value="{{draftName}}" maxlength="12"
+                       placeholder="比如：去河边坐一会儿" placeholder-class="field-ph"
+                       bindinput="onDraftName" />
+                <text class="field-label">一句话（可不填）</text>
+                <input class="field-input" value="{{draftText}}" maxlength="40"
+                       placeholder="随便写点什么" placeholder-class="field-ph"
+                       bindinput="onDraftText" />
+                <text class="field-label">背景图（可不选）</text>
+                <view class="art-row">
+                    <view class="art-slot {{draftArt ? 'has-art' : ''}}" bindtap="onPickArt">
+                        <image wx:if="{{draftArt}}" class="art-slot-img" src="{{draftArt}}" mode="aspectFill" />
+                        <block wx:else>
+                            <text class="art-slot-plus">＋</text>
+                            <text class="art-slot-text">选张图</text>
+                        </block>
+                    </view>
+                    <view class="art-side">
+                        <view wx:if="{{draftArt}}" class="art-link" bindtap="onPickArt">
+                            <text class="art-link-text">换一张</text>
+                        </view>
+                        <view wx:if="{{draftArt}}" class="art-link" bindtap="onClearArt">
+                            <text class="art-link-text">不用图</text>
+                        </view>
+                        <text class="art-note">按首页卡片比例裁好，只存这台手机</text>
+                    </view>
+                </view>
+                <text wx:if="{{pickerTip}}" class="picker-tip">{{pickerTip}}</text>
+                <button class="save-btn {{canSave ? 'is-ready' : ''}}" hover-class="save-btn-hover" bindtap="onSaveCustom">保存这张</button>
+                <text class="create-note">只存在这台手机，不会上传</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="bottom-nav">
+        <view class="nav-item {{active === 'today' ? 'is-active' : ''}}" data-path="/pages/index/index" bindtap="onNav">今天</view>
+        <view class="nav-item {{active === 'task' ? 'is-active' : ''}}" data-path="/pages/task/task" bindtap="onNav">生活碎片</view>
+        <view class="nav-item {{active === 'mine' ? 'is-active' : ''}}" data-path="/pages/mine/mine" bindtap="onNav">抽屉</view>
+    </view>
+
+    <!-- 背景图补裁画布：常驻不渲染条件，否则 SelectorQuery 取不到节点 -->
+    <canvas type="2d" id="artCropCanvas" class="art-crop-canvas"></canvas>
+</view>

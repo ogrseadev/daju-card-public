@@ -1,0 +1,238 @@
+page {
+    --bg: #F0F8FC;
+    --paper: #FFFFFF;
+    --paper-2: #F4FAFC;
+    --ink: #16263A;
+    --ink-2: #41566F;
+    /* 2026-11-11 清新冷调：色相整体由蓝紫(H≈215)推向青蓝(H≈195~210)，浅色面提通透；
+       纯白卡片 / 墨色 / 1rpx 描边 / 冷墨阴影一律不动 —— 清新但不柔、不暖。
+       字重 / 字号 / 间距 / 圆角 / 热区仍保持原版，任何尺寸属性零改动。 */
+    --ink-3: #4C7286;
+    --line: #D2E4EC;
+    --line-soft: #E6F3F7;
+    --accent: #166BC0;
+    --accent-soft: #DCEFF7;
+    --mint: #0A7866;
+    --mint-soft: #DDF5EF;
+    --paper-light: #FFFFFF;
+    --seal: #166BC0;
+
+    /* 字重基线：正文 500 / 小标题 600 / 大标题 700 */
+    --fw-base: 500;
+    --fw-strong: 600;
+    --fw-title: 700;
+
+    /* 新增：仅用于氛围与动效，不参与任何尺寸计算 */
+    --cover-hush: linear-gradient(180deg, #FFFFFF 0%, #EFF9FD 100%);
+    --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 200ms;
+    --dur-slow: 460ms;
+
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    font-weight: var(--fw-base);
+}
+
+.serif {
+    font-family: "Songti SC", "Noto Serif SC", "STSong", serif;
+    font-weight: var(--fw-strong);
+}
+
+button::after {
+    border: none;
+}
+
+.page-shell {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 40rpx 36rpx 180rpx;
+}
+
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    height: 112rpx;
+    padding-bottom: env(safe-area-inset-bottom);
+    align-items: center;
+    justify-content: center;
+    background: var(--paper);
+    border-top: 1rpx solid var(--line);
+    z-index: 50;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6rpx;
+    padding: 16rpx 8rpx;
+    color: var(--ink-2);
+    font-size: 28rpx;
+    font-weight: var(--fw-strong);
+    letter-spacing: 2rpx;
+}
+
+.nav-item + .nav-item {
+    margin-left: 72rpx;
+}
+
+.nav-item.is-active {
+    color: var(--accent);
+    font-weight: var(--fw-title);
+    border-bottom: 3rpx solid var(--accent);
+}
+
+/* 游戏 tab 的骰子图标：纯 CSS，冷色，复用 --accent */
+.nav-ico {
+    position: relative;
+    width: 26rpx;
+    height: 26rpx;
+    border: 3rpx solid var(--accent);
+    border-radius: 7rpx;
+}
+
+.nav-ico .pip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8rpx;
+    height: 8rpx;
+    margin: -4rpx 0 0 -4rpx;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.muted {
+    color: var(--ink-2);
+    font-weight: var(--fw-base);
+}
+
+.faint {
+    color: var(--ink-3);
+    font-weight: var(--fw-base);
+}
+
+.card-surface {
+    background: var(--paper);
+    border: 1rpx solid var(--line);
+    border-radius: 16rpx;
+}
+
+/* ---------- 交互手感：只加动画，不改动任何尺寸 / 位置 / 颜色分层 ---------- */
+.hint-fade {
+    animation: hint-in var(--dur-fast) ease-out both;
+}
+
+@keyframes hint-in {
+    from { opacity: 0; transform: translateY(6rpx); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes text-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes soft-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: scale(0.96) translateY(12rpx); }
+}
+
+/* 翻面后卡背那句话轻轻浮出 */
+.card-back-text,
+.card-slot.is-worn .card-back-text {
+    animation: text-fade var(--dur-slow) ease-out both;
+}
+
+/* 凑套浮框收起时渐隐，不再整块突然消失 */
+.combo.is-leaving {
+    animation: soft-out var(--dur-fast) ease-out both;
+}
+
+/* ---------- 揭晓光点层：兑换 / 盲盒共用，纯 CSS，不拦截触摸 ---------- */
+
+.burst-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 120;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* 坐标与尺寸由 burst.js 的 haloStyle 提供，保证光晕和粒子同一个原点 */
+.burst-halo {
+    position: absolute;
+    border-radius: 50%;
+    background: #DCEBFF;
+    opacity: 0;
+    animation: burst-halo 900ms ease-out both;
+}
+
+.burst-dot {
+    position: absolute;
+    opacity: 0;
+}
+
+@keyframes burst-halo {
+    0% { opacity: 0; transform: scale(0.5); }
+    25% { opacity: 0.7; }
+    100% { opacity: 0; transform: scale(2.4); }
+}
+
+/* 扩散半径加大：从屏幕中上往两侧铺开，接近屏幕边缘 */
+@keyframes burst-d0 {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+    18% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(0, -300rpx) scale(1); }
+}
+
+@keyframes burst-d1 {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+    18% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(230rpx, -230rpx) scale(1); }
+}
+
+@keyframes burst-d2 {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+    18% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(330rpx, 0) scale(1); }
+}
+
+@keyframes burst-d3 {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+    18% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(230rpx, 230rpx) scale(1); }
+}
+
+@keyframes burst-d4 {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+    18% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(0, 300rpx) scale(1); }
+}
+
+@keyframes burst-d5 {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+    18% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(-230rpx, 230rpx) scale(1); }
+}
+
+@keyframes burst-d6 {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+    18% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(-330rpx, 0) scale(1); }
+}
+
+@keyframes burst-d7 {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+    18% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(-230rpx, -230rpx) scale(1); }
+}

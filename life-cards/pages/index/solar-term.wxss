@@ -1,0 +1,61 @@
+/* 节气时令（首页今日卡）——独立文件，避免触碰 index.wxss 的尺寸声明基线。
+   只做「日历里的一行提示」：不做卡片、不加背景块、不放大字号、不新增图片。 */
+
+/* 「回到今天」从独立一行挪进「不宜」行最右侧。
+   用更高优先级的选择器覆盖 index.wxss 里的旧定位，旧声明一条不删、不改。 */
+.almanac .al-row .al-back {
+    margin-top: 0;
+    margin-left: auto;
+    flex-shrink: 0;
+    text-align: right;
+    padding: 6rpx 16rpx;
+    border: 1rpx solid var(--line);
+    border-radius: 999rpx;
+    background: var(--paper-2);
+}
+
+.almanac .al-row .al-back-text {
+    font-size: 21rpx;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* 时令行接在宜 / 不宜下面：一条极淡分隔线，单行显示「时令 · 当天的一句提示」、不换行。
+   这一行不再以节气名开头——节气约十五天才换一次，会让人以为切日期没反应。
+   字号对齐今日卡既有的 22rpx 小字，不放大、不用衬线大字。 */
+.al-term {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    margin-top: 14rpx;
+    padding-top: 12rpx;
+    border-top: 1rpx solid var(--line-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.al-term-name {
+    font-size: 22rpx;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.al-term-hou {
+    font-size: 22rpx;
+    color: var(--ink-3);
+    font-weight: 500;
+}
+
+.al-term-sep {
+    font-size: 22rpx;
+    color: var(--ink-3);
+    margin: 0 8rpx;
+}
+
+.al-term-text {
+    font-size: 22rpx;
+    color: var(--ink-2);
+    font-weight: 500;
+}

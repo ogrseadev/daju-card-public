@@ -1,0 +1,119 @@
+<view class="page-shell">
+    <view class="head">
+        <text class="serif head-title">抽屉</text>
+    </view>
+
+    <view class="section">
+        <text class="serif section-title">兑换</text>
+        <view class="exchange card-surface">
+            <view class="tier-row">
+                <view class="tier" wx:for="{{tiers}}" wx:key="key">
+                    <view class="tier-main">
+                        <text class="serif tier-label">{{item.label}}</text>
+                        <view wx:if="{{item.ok}}" class="tier-action" data-tier="{{item.key}}" bindtap="onExchange">
+                            <text class="action-text">换一张</text>
+                        </view>
+                        <text wx:else class="tier-wait">{{item.wait}}</text>
+                    </view>
+                    <text class="tier-rule">{{item.rule}}</text>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <view class="section">
+        <text class="serif section-title">日历</text>
+        <view class="calendar card-surface {{todayActive ? 'is-today' : ''}}">
+            <view class="cal-head">
+                <view class="cal-arrow" bindtap="onCalPrev"><text class="cal-arrow-text">‹</text></view>
+                <text class="cal-title">{{calTitle}}</text>
+                <view class="cal-arrow" bindtap="onCalNext"><text class="cal-arrow-text">›</text></view>
+            </view>
+            <view class="cal-week">
+                <text class="cal-week-cell" wx:for="{{weekNames}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="cal-grid">
+                <view wx:for="{{calCells}}" wx:key="key"
+                      class="cal-cell {{item.selected ? 'is-picked' : ''}} {{item.isToday ? 'is-today' : ''}} {{item.empty ? 'is-empty' : ''}}"
+                      data-date="{{item.date}}" bindtap="onCalPick">
+                    <text class="cal-day">{{item.day}}</text>
+                    <text wx:if="{{item.term}}" class="cal-term">{{item.term}}</text>
+                    <view wx:if="{{!item.empty}}" class="cal-status {{item.marked ? 'is-done' : 'is-none'}}"></view>
+                </view>
+            </view>
+            <view class="cal-legend">
+                <view class="cal-legend-item">
+                    <view class="cal-status is-done"></view>
+                    <text class="cal-legend-text">留过</text>
+                </view>
+                <view class="cal-legend-item">
+                    <view class="cal-status is-none"></view>
+                    <text class="cal-legend-text">还没留</text>
+                </view>
+            </view>
+            <!-- 回到今天：日历卡片底部靠右的胶囊按钮；已在今天时变灰、点击无动作。
+                 改为正常流内、靠右对齐，不再用绝对定位，避免和图例「往后看 ›」在右下角重叠 -->
+            <view class="cal-today-wrap">
+                <view class="cal-today-btn {{todayActive ? 'is-off' : ''}}" bindtap="onBackToday">回到今天</view>
+            </view>
+        </view>
+
+        <!-- 这天一张卡都没划过：整块不渲染。不留空壳、不摆半透明阴影卡、不给空态文字。
+             有划过的卡时，缩略图里也只有划过的那几张。 -->
+        <view wx:if="{{hasDayCards}}" class="day-panel">
+            <view class="summary-head">
+                <text class="serif summary-title">{{dayTitle}}</text>
+                <text class="summary-note">只是留个记号</text>
+            </view>
+            <!-- 选中那天的一行时令提示：跟着日期走，切一天必换；不生成卡片 -->
+            <view wx:if="{{dayTerm}}" class="day-term"><text class="day-term-name">时令</text><text class="day-term-sep"> · </text><text class="day-term-text">{{dayTerm.tip}}</text></view>
+            <scroll-view scroll-x class="summary-row" show-scrollbar="{{false}}" enhanced="{{true}}">
+                <view class="summary-card" wx:for="{{dayCards}}" wx:key="key">
+                    <view class="summary-thumb">
+                        <image class="summary-art"
+                               src="{{item.art ? item.art : '/images/cat-' + item.category + '.jpg'}}"
+                               mode="aspectFill" lazy-load />
+                        <image wx:if="{{item.revisit}}" class="summary-revisit" src="/images/badge-revisit.svg" />
+                        <image class="summary-badge" src="{{item.badge}}" />
+                    </view>
+                    <view class="summary-caption">
+                        <text class="summary-name">{{item.name}}</text>
+                    </view>
+                </view>
+            </scroll-view>
+        </view>
+    </view>
+
+    <!-- 兑换揭晓：居中浮层弹框，让换牌动效聚焦在屏幕中央 -->
+    <view wx:if="{{exchangeModal.show}}" class="ex-modal" bindtap="onCloseExchange">
+        <view class="ex-modal-mask"></view>
+        <view class="ex-card" catchtap="noop">
+            <view class="ex-flipwrap">
+                <view class="flip">
+                    <view class="flip-face flip-back card-surface">
+                        <text class="serif flip-back-text">大橘卡片</text>
+                    </view>
+                    <view class="flip-face flip-front card-surface">
+                        <text class="serif reward-name">{{exchangeModal.card.name}}</text>
+                        <text class="reward-front">{{exchangeModal.card.front}}</text>
+                        <text class="reward-back">{{exchangeModal.card.back}}</text>
+                    </view>
+                </view>
+            </view>
+            <view class="ex-close" bindtap="onCloseExchange">
+                <text class="ex-close-text">收好</text>
+            </view>
+        </view>
+        <view wx:if="{{burst.show}}" class="burst-layer">
+            <view wx:if="{{burst.halo}}" class="burst-halo" style="{{burst.haloStyle}}"></view>
+            <view class="burst-dot" wx:for="{{burst.dots}}" wx:key="key" style="{{item.style}}"></view>
+        </view>
+    </view>
+
+    <view class="bottom-nav">
+        <view class="nav-item {{active === 'today' ? 'is-active' : ''}}" data-path="/pages/index/index" bindtap="onNav">今天</view>
+        <view class="nav-item {{active === 'task' ? 'is-active' : ''}}" data-path="/pages/task/task" bindtap="onNav">生活碎片</view>
+        <view class="nav-item {{active === 'mine' ? 'is-active' : ''}}" data-path="/pages/mine/mine" bindtap="onNav">抽屉</view>
+    </view>
+
+</view>

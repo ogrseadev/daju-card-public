@@ -1,0 +1,265 @@
+<view class="page">
+    <view class="hero">
+        <text class="title serif">平凡的一天</text>
+        <text class="subtitle">不提醒 · 不记账 · 不用完成</text>
+    </view>
+
+    <view class="almanac card-surface">
+        <view class="al-head">
+            <view class="al-arrow {{almanac.canPrev ? '' : 'is-off'}}" bindtap="onAlPrev">
+                <text class="al-arrow-text">‹</text>
+            </view>
+            <view class="al-mid">
+                <text class="al-solar serif">{{almanac.solarText}} · {{almanac.weekText}}</text>
+            </view>
+            <view class="al-arrow {{almanac.canNext ? '' : 'is-off'}}" bindtap="onAlNext">
+                <text class="al-arrow-text">›</text>
+            </view>
+        </view>
+        <view class="al-lunar" wx:if="{{almanac.lunarText}}">
+            <text class="al-lunar-text">{{almanac.lunarText}}</text>
+            <text class="al-ganzhi">{{almanac.ganzhiText}}</text>
+        </view>
+        <view class="al-row">
+            <text class="al-key al-key-yi">宜</text>
+            <view class="al-tags">
+                <!-- 胶囊用 view 而不是 text：view 是块级 flex 子项，
+                     overflow/white-space/text-overflow 才能稳定生效，保证单行不折行 -->
+                <view class="al-tag" wx:for="{{almanac.yi}}" wx:key="key">{{item.text}}</view>
+            </view>
+        </view>
+        <view class="al-row">
+            <text class="al-key al-key-bu">不宜</text>
+            <view class="al-tags">
+                <view class="al-tag al-tag-bu" wx:for="{{almanac.bu}}" wx:key="key">{{item.text}}</view>
+            </view>
+            <view wx:if="{{!almanac.isToday}}" class="al-back" bindtap="onAlToday">
+                <text class="al-back-text">回到今天</text>
+            </view>
+        </view>
+        <!-- 节气时令：只是日历里的一行提示（单行、不换行），不生成卡片、不参与发牌 -->
+        <view wx:if="{{almanac.term}}" class="al-term"><text class="al-term-name">时令</text><text class="al-term-sep"> · </text><text class="al-term-text">{{almanac.term.tip}}</text></view>
+    </view>
+
+    <!-- 今天划过的：日历下方缩略汇总，可横滑；只读、不计数、不评价 -->
+    <view wx:if="{{hasTodaySummary}}" class="summary">
+        <view class="summary-head">
+            <text class="summary-title serif">今天划过的</text>
+            <text class="summary-note">只是留个记号</text>
+        </view>
+        <!-- ≥5 张：慢速自动轮播（循环展示，interval 3500ms 偏慢、不催促）；
+             手指按上去暂停，松手/离开自动恢复 -->
+        <swiper wx:if="{{showSummaryCarousel}}"
+                class="summary-swiper"
+                autoplay="{{summaryAutoplay}}" interval="3500" duration="800"
+                circular="{{true}}" display-multiple-items="3"
+                bindtouchstart="onSummaryTouchStart"
+                bindtouchend="onSummaryTouchEnd"
+                bindtouchcancel="onSummaryTouchEnd">
+            <swiper-item wx:for="{{todaySummary}}" wx:key="key">
+                <view class="summary-card">
+                    <view class="summary-thumb">
+                        <image class="summary-art"
+                               src="{{item.art ? item.art : '/images/cat-' + item.category + '.jpg'}}"
+                               mode="aspectFill" lazy-load />
+                        <image wx:if="{{item.revisit}}" class="summary-revisit" src="/images/badge-revisit.svg" />
+                        <image class="summary-badge" src="{{item.badge}}" />
+                    </view>
+                    <view class="summary-caption">
+                        <text class="summary-name">{{item.name}}</text>
+                    </view>
+                </view>
+            </swiper-item>
+        </swiper>
+        <!-- <5 张：保留原横滑（只读、不计数、不评价） -->
+        <scroll-view wx:else scroll-x class="summary-row" show-scrollbar="{{false}}" enhanced="{{true}}">
+            <view class="summary-card" wx:for="{{todaySummary}}" wx:key="key">
+                <view class="summary-thumb">
+                    <image class="summary-art"
+                           src="{{item.art ? item.art : '/images/cat-' + item.category + '.jpg'}}"
+                           mode="aspectFill" lazy-load />
+                    <image wx:if="{{item.revisit}}" class="summary-revisit" src="/images/badge-revisit.svg" />
+                    <image class="summary-badge" src="{{item.badge}}" />
+                </view>
+                <view class="summary-caption">
+                    <text class="summary-name">{{item.name}}</text>
+                </view>
+            </view>
+        </scroll-view>
+        <text class="summary-stat">上滑 5 次 · 下滑 5 次 · 共 10 次</text>
+    </view>
+
+    <view wx:if="{{blindCard && blindState !== 'joined' && !blindModal.show}}" class="blind-layer">
+        <view class="blind-card" bindtap="onBlindOpen">
+            <view class="blind-lid">
+                <view class="blind-lid-seal"></view>
+            </view>
+            <view class="blind-inner">
+                <view class="blind-face blind-back">
+                    <image class="blind-back-art" src="/images/blind-cover.jpg" mode="aspectFill" />
+                </view>
+                <view class="blind-face blind-front">
+                    <image class="blind-art" src="{{blindCard.art ? blindCard.art : '/images/cat-' + blindCard.category + '.jpg'}}" mode="aspectFill" />
+                    <text class="blind-name serif">{{blindCard.name}}</text>
+                    <text class="blind-front-text">{{blindCard.front}}</text>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <view class="deck-cover {{coverOpening ? 'is-opening' : ''}}" wx:if="{{phase === 'cover'}}" bindtap="onFlipDeck">
+        <view class="cover-grid"></view>
+        <view class="cover-mark"></view>
+        <text class="cover-title serif">今天的牌</text>
+        <text class="cover-tip">点一下，翻开</text>
+    </view>
+
+    <block wx:if="{{phase === 'dealt'}}">
+        <view class="deck-hint" wx:if="{{!allDone}}">
+            <text class="deck-hint-text">点一下卡片，就能划</text>
+        </view>
+        <view class="deck" wx:if="{{!allDone}}">
+            <block wx:for="{{cards}}" wx:key="id">
+                <view wx:if="{{!item.gone}}"
+                      class="card-slot {{item.isTop ? 'is-top' : ''}} {{item.worn ? 'is-worn' : ''}}"
+                      style="{{item.style}}"
+                      data-index="{{index}}"
+                      bindtap="onFocusCard">
+                    <view class="card-inner {{item.flipped ? 'is-flipped' : ''}} {{item.flipClass}}" style="{{item.flipStyle}}">
+                        <view class="card-face card-front">
+                            <image class="card-art" src="{{item.art ? item.art : '/images/cat-' + item.category + '.jpg'}}" mode="aspectFill" />
+                            <view class="card-shade"></view>
+                            <view class="card-body">
+                                <text class="card-name serif">{{item.name}}</text>
+                                <text class="card-front-text">{{item.front}}</text>
+                                <view class="card-foot">
+                                    <image wx:if="{{item.revisited}}" class="card-revisit-badge" src="/images/badge-revisit.svg" />
+                                    <text wx:if="{{item.note}}" class="card-note">{{item.note}}</text>
+                                </view>
+                            </view>
+                        </view>
+                        <view class="card-face card-back">
+                            <image class="card-art card-art-fade" src="{{item.art ? item.art : '/images/cat-' + item.category + '.jpg'}}" mode="aspectFit" />
+                            <text class="card-back-text serif">{{item.cardBack}}</text>
+                            <view class="seal">已划</view>
+                        </view>
+                    </view>
+                    <view wx:if="{{item.hint}}" class="hint hint-{{item.hint}} hint-fade">{{item.hintText}}</view>
+                </view>
+            </block>
+        </view>
+
+        <view class="deck-tips">
+            <text class="tip-line faint" wx:if="{{swipesLeft > 0}}">今天还能划 {{swipesLeft}} 次</text>
+            <text class="tip-line faint" wx:else>今天划满啦，明天再来</text>
+        </view>
+
+        <view class="empty" wx:if="{{allDone}}">
+            <text class="empty-text serif">今天就这样也行</text>
+        </view>
+    </block>
+
+    <!-- 「多了一张」弹框与连击奖励卡机制已下线（2026-11-12）：发牌不再随机多赠一张，
+         页面也不再出现任何底部提示浮框。右侧盲盒「抽卡」入口保留。 -->
+    <view class="onboard" wx:if="{{showOnboard}}">
+        <view class="ob-panel">
+            <view class="ob-dots">
+                <view class="ob-dot {{obStep >= 0 ? 'is-on' : ''}}"></view>
+                <view class="ob-dot {{obStep >= 1 ? 'is-on' : ''}}"></view>
+                <view class="ob-dot {{obStep >= 2 ? 'is-on' : ''}}"></view>
+            </view>
+            <text class="ob-q serif">{{obQuestion}}</text>
+            <view class="ob-options {{obLayout}}">
+                <view class="ob-opt {{item.picked ? 'is-picked' : ''}}"
+                      wx:for="{{obOptions}}" wx:key="key"
+                      data-field="{{obField}}" data-value="{{item.key}}"
+                      bindtap="onObPick">{{item.label}}</view>
+            </view>
+            <view class="ob-foot">
+                <button class="ob-btn ob-skip" hover-class="ob-btn-hover" bindtap="onObSkip">跳过</button>
+                <button class="ob-btn ob-next" hover-class="ob-btn-hover" bindtap="onObNext">{{obNextLabel}}</button>
+            </view>
+            <text class="ob-note">只存在这台手机，不会上传，可以跳过</text>
+        </view>
+    </view>
+
+    <view class="bottom-nav">
+        <view class="nav-item {{active === 'today' ? 'is-active' : ''}}" data-path="/pages/index/index" bindtap="onNav">今天</view>
+        <view class="nav-item {{active === 'task' ? 'is-active' : ''}}" data-path="/pages/task/task" bindtap="onNav">生活碎片</view>
+        <view class="nav-item {{active === 'mine' ? 'is-active' : ''}}" data-path="/pages/mine/mine" bindtap="onNav">抽屉</view>
+    </view>
+
+    <!-- 全局光点层已移除：揭晓光点只在浮层内渲染一份，避免同一帧双份粒子 -->
+    <!-- 盲盒揭晓：对齐「抽屉」页的居中浮层弹框（3D 翻面 + 冷色光点，点遮罩/收好收起） -->
+    <view wx:if="{{blindModal.show}}" class="ex-modal" bindtap="onBlindClose">
+        <view class="ex-modal-mask"></view>
+        <view class="ex-card" catchtap="noop">
+            <view class="ex-flipwrap">
+                <view class="flip">
+                    <view class="flip-face flip-back card-surface">
+                        <text class="serif flip-back-text">大橘卡片</text>
+                    </view>
+                    <view class="flip-face flip-front card-surface">
+                        <image class="ex-art" src="{{blindModal.card.art ? blindModal.card.art : '/images/cat-' + blindModal.card.category + '.jpg'}}" mode="aspectFill" />
+                        <view class="ex-art-shade"></view>
+                        <view class="ex-art-body">
+                            <text class="serif reward-name">{{blindModal.card.name}}</text>
+                            <text class="reward-front">{{blindModal.card.front}}</text>
+                        </view>
+                    </view>
+                </view>
+            </view>
+            <view class="ex-close" bindtap="onBlindClose">
+                <text class="ex-close-text">收好</text>
+            </view>
+        </view>
+        <view wx:if="{{burst.show}}" class="burst-layer">
+            <view wx:if="{{burst.halo}}" class="burst-halo" style="{{burst.haloStyle}}"></view>
+            <view class="burst-dot" wx:for="{{burst.dots}}" wx:key="key" style="{{item.style}}"></view>
+        </view>
+    </view>
+
+    <!-- 点一下卡片才浮起：列表态不接管任何 touchmove，页面交给系统原生滚动；
+         只有这一层出现时才锁住页面滚动，四个方向都归这一张卡。
+         手势绑在整层而不是居中的卡片上：卡片在屏幕中央、被点的卡却可能在屏幕任意高度，
+         手指落回原位置时若落在卡片外就会划不动（旧版「有时好有时不行」的根因）。 -->
+    <view wx:if="{{focusIndex >= 0 && focus}}" class="focus-layer"
+          data-index="{{focusIndex}}"
+          catchtouchstart="onTouchStart"
+          catchtouchmove="onTouchMove"
+          bindtouchend="onTouchEnd"
+          bindtouchcancel="onTouchCancel"
+          bindlongpress="onLongPress">
+        <view class="focus-mask" data-zone="mask" bindtap="onFocusExit" catchlongpress="onFocusExit"></view>
+        <view class="focus-holder" catchtap="noop">
+            <view class="card-slot focus-card {{focus.worn ? 'is-worn' : ''}}" style="{{focusStyle}}">
+                <view class="card-inner {{focusFlipped ? 'is-flipped' : ''}} {{focusFlipClass}}" style="{{focusFlipStyle}}">
+                    <view class="card-face card-front">
+                        <image class="card-art" src="{{focus.art ? focus.art : '/images/cat-' + focus.category + '.jpg'}}" mode="aspectFill" />
+                        <view class="card-shade"></view>
+                        <view class="card-body">
+                            <text class="card-name serif">{{focus.name}}</text>
+                            <text class="card-front-text">{{focus.front}}</text>
+                            <view class="card-foot">
+                                <image wx:if="{{focus.revisited}}" class="card-revisit-badge" src="/images/badge-revisit.svg" />
+                                <text wx:if="{{focus.note}}" class="card-note">{{focus.note}}</text>
+                            </view>
+                        </view>
+                    </view>
+                    <!-- 翻面发生在浮层自己身上：划走时在这张卡上翻到背面，不再是浮层下面那张
+                         列表卡在后面翻（那张被全屏遮罩盖着，根本看不见）。 -->
+                    <view class="card-face card-back">
+                        <image class="card-art card-art-fade" src="{{focus.art ? focus.art : '/images/cat-' + focus.category + '.jpg'}}" mode="aspectFit" />
+                        <text class="card-back-text serif">{{focus.cardBack}}</text>
+                        <view class="seal">已划</view>
+                    </view>
+                </view>
+                <view wx:if="{{focusHint}}" class="hint hint-{{focusHint}} hint-fade">{{focusHintText}}</view>
+            </view>
+        </view>
+        <view class="focus-foot">
+            <text class="focus-legend">上划完成 · 下划今天不做 · 左右滑换一张 · 长按先放着</text>
+            <text class="focus-quit" bindtap="onFocusExit">点空白处收起</text>
+        </view>
+    </view>
+</view>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>大橘卡片 · 浏览器预览（非真机编译）</title>
+<style>
+  :root{
+    --bg:#F3F7FD; --paper:#FFFFFF; --paper-2:#F8FBFF; --ink:#16263A; --ink-2:#41566F;
+    --ink-3:#6B8099; --line:#D9E4F0; --line-soft:#ECF2F9; --accent:#2E7CF6; --accent-soft:#E4EEFF;
+    --mint:#17B890; --mint-soft:#E3F7F1;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"PingFang SC",-apple-system,"Helvetica Neue",sans-serif; font-weight:500;
+    background:#dfe6ef; color:var(--ink); display:flex; justify-content:center; align-items:flex-start;
+    padding:0; min-height:100vh;
+  }
+  .phone{
+    position:relative; width:100%; max-width:420px; min-height:100vh; background:var(--bg);
+    box-shadow:0 0 40px rgba(22,38,58,.12); overflow:hidden; display:flex; flex-direction:column;
+  }
+  .banner{
+    background:transparent; color:var(--ink-3); font-size:10px; line-height:1.5; padding:8px 14px;
+    text-align:center; border-bottom:1px solid var(--line-soft); flex-shrink:0; letter-spacing:1px;
+  }
+  .page{flex:1; padding:24px 18px 70px; overflow-y:auto; display:none;}
+  .page.show{display:block;}
+
+  .hero{display:flex; flex-direction:column; padding:12px 4px 22px;}
+  .title{font-family:"Songti SC","Noto Serif SC",serif; font-size:26px; line-height:1.3; letter-spacing:1px; font-weight:700;}
+  .subtitle{margin-top:8px; font-size:12px; letter-spacing:1.5px; color:var(--ink-3);}
+
+  .almanac{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:18px;}
+  .al-mid{display:flex; flex-direction:column; align-items:center;}
+  .al-title{font-family:"Songti SC",serif; font-size:15px; font-weight:700;}
+  .al-solar{margin-top:4px; font-size:11px; color:var(--ink-3);}
+  .al-row{display:flex; align-items:center; margin-top:10px;}
+  .al-key{width:32px; flex-shrink:0; font-size:12px; font-weight:600;}
+  .al-key.yi{color:var(--mint);} .al-key.bu{color:var(--ink-2);}
+  .al-tags{flex:1; display:flex; flex-wrap:wrap;}
+  .al-tag{padding:4px 9px; margin:0 5px 3px 0; border-radius:999px; background:var(--mint-soft); font-size:11px; color:var(--ink-2);}
+  .al-tag.bu{background:var(--paper-2); color:var(--ink-3);}
+
+  /* deck cover */
+  .deck-cover{
+    position:relative; height:175px; border:1px solid var(--line); border-radius:14px;
+    background:var(--paper); display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow:0 6px 16px rgba(46,124,246,.08); cursor:pointer;
+  }
+  .cover-grid{position:absolute; top:14px; left:14px; right:14px; bottom:14px; border:1px solid var(--line-soft); border-radius:8px;}
+  .cover-mark{width:44px; height:44px; border:2px solid var(--accent); border-radius:50%; border-right-color:transparent; transform:rotate(-30deg); margin-bottom:18px;}
+  .cover-title{font-family:"Songti SC",serif; font-size:20px; font-weight:700; letter-spacing:2px;}
+  .cover-tip{margin-top:9px; font-size:12px; letter-spacing:1.5px; color:var(--accent);}
+
+  .deck-hint{margin:0 2px 8px; font-size:11px; line-height:1.6; color:var(--ink-3);}
+  .deck-hint b{color:var(--accent);}
+  .deck-count{margin:2px 2px 12px; font-size:12px; color:var(--mint); font-weight:600; letter-spacing:.5px;}
+  .deck-count.full{color:var(--ink-3);}
+
+  .deck{display:flex; flex-direction:column;}
+  .card-slot{position:relative; width:100%; height:290px; margin-bottom:14px; perspective:1000px;}
+  .card-inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .46s ease;}
+  .card-inner.flipped{transform:rotateY(180deg);}
+  .card-face{
+    position:absolute; top:0; left:0; width:100%; height:100%; border:1px solid var(--line);
+    border-radius:14px; background:var(--paper); box-shadow:0 5px 13px rgba(22,38,58,.05);
+    backface-visibility:hidden; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .card-front{transform:rotateY(0); position:relative; overflow:hidden;}
+  .card-back{transform:rotateY(180deg); background:var(--paper-2); justify-content:center; padding:22px 18px;}
+  .card-art{position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; background:var(--paper);}
+  .card-shade{position:absolute; left:0; right:0; bottom:0; height:46%; background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.82) 42%,#fff 80%); z-index:1; pointer-events:none;}
+  .card-body{position:absolute; left:18px; right:18px; bottom:16px; z-index:2; display:flex; flex-direction:column;}
+  .card-name{font-family:"Songti SC",serif; font-size:22px; font-weight:700; color:var(--ink); text-shadow:0 1px 2px rgba(255,255,255,.6);}
+  .card-front-text{margin-top:7px; font-size:13px; line-height:1.6; color:var(--ink-2);}
+  .card-back-text{font-family:"Songti SC",serif; font-size:16px; line-height:1.8; color:var(--ink); font-weight:600;}
+  .card-foot{font-size:11px; color:var(--ink-3); margin-top:6px;}
+
+  .card-slot.top .card-face{border-color:var(--accent); box-shadow:0 7px 16px rgba(46,124,246,.14);}
+  .card-slot.dragging .card-inner{transition:none;}
+  .grip{position:absolute; left:50%; bottom:9px; width:32px; height:3px; margin-left:-16px; border-radius:999px; background:var(--accent); opacity:.5;}
+  .gesture-shield{position:absolute; inset:0; z-index:20; cursor:grab;}
+  .card-slot:not(.top) .gesture-shield{cursor:pointer;}
+
+  .hint-badge{position:absolute; top:20px; left:20px; padding:5px 11px; border-radius:16px; font-size:12px; font-weight:600; z-index:5; opacity:0; transition:opacity .2s;}
+  .hint-badge.show{opacity:1;}
+  .hint-up{background:var(--mint-soft); color:var(--mint);}
+  .hint-down{background:var(--accent-soft); color:var(--accent);}
+
+  .empty{display:flex; min-height:210px; align-items:center; justify-content:center;}
+  .empty-text{font-family:"Songti SC",serif; font-size:18px; letter-spacing:1px; color:var(--ink-2); font-weight:700;}
+
+  /* summary (今天划过的) 只读 */
+  .summary{margin:22px 0 6px; padding-top:15px; border-top:1px solid var(--line-soft);}
+  .summary-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px;}
+  .summary-title{font-size:14px; font-weight:600;}
+  .summary-note{font-size:10px; color:var(--ink-3);}
+  .summary-row{display:flex; overflow-x:auto; gap:7px; padding-bottom:4px;}
+  .summary-card{position:relative; flex-shrink:0; width:74px; height:98px; border:1px solid var(--line); border-radius:8px; background:var(--paper); overflow:hidden;}
+  .summary-card .art{height:54px; display:flex; align-items:center; justify-content:center; font-size:26px;}
+  .summary-card .nm{position:absolute; left:6px; right:6px; bottom:20px; font-size:10px; font-weight:600; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .summary-card .st{position:absolute; left:6px; bottom:7px; font-size:9px; color:var(--ink-3);}
+  .summary-card .st.up{color:var(--accent);} .summary-card .st.down{color:var(--ink-2);} .summary-card .st.hold{color:var(--mint);}
+
+  /* task page */
+  .section-block{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px;}
+  .block-label{font-size:15px; font-weight:600; display:block; margin-bottom:12px;}
+  .mini-row{display:flex; overflow-x:auto; gap:10px;}
+  .mini-card{flex-shrink:0; width:100px; height:80px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--paper-2); display:flex; flex-direction:column;}
+  .mini-name{font-family:"Songti SC",serif; font-size:14px; font-weight:600; color:var(--ink);}
+  .mini-status{margin-top:5px; font-size:10px; color:var(--ink-3);}
+  .mini-reset{margin-top:auto; font-size:9.5px; color:var(--accent); font-weight:600; opacity:.72;}
+  .mini-card.is-leaving{opacity:0; transform:scale(.9); transition:.3s;}
+  .hint-text{display:block; margin-top:10px; font-size:11px; color:var(--ink-3); line-height:1.5;}
+  .empty-task{text-align:center; color:var(--ink-3); font-size:13px; padding:30px 0;}
+
+  .mine-pad{padding:10px 0;}
+  .mine-card{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:12px; font-size:13px; color:var(--ink-2); line-height:1.7;}
+
+  /* tabbar */
+  .bottom-nav{position:fixed; left:0; right:0; bottom:0; max-width:420px; margin:0 auto; display:flex; height:56px; align-items:center; justify-content:center; background:var(--paper); border-top:1px solid var(--line); z-index:50;}
+  .nav-item{padding:8px 0; color:var(--ink-2); font-size:14px; font-weight:600; letter-spacing:1px; cursor:pointer;}
+  .nav-item+.nav-item{margin-left:36px;}
+  .nav-item.active{color:var(--accent); font-weight:700; border-bottom:2px solid var(--accent);}
+
+  .toast{position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:rgba(22,38,58,.88); color:#fff; font-size:12px; padding:9px 16px; border-radius:20px; z-index:90; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap;}
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="banner">浏览器预览 · 非真机编译 · 数据存本机，刷新不丢</div>
+
+  <!-- 今天 -->
+  <div class="page show" id="page-today">
+    <div class="hero">
+      <div class="title">平凡的一天</div>
+      <div class="subtitle">不提醒 · 不记账 · 不用完成</div>
+    </div>
+    <div class="almanac">
+      <div class="al-mid">
+        <div class="al-title" id="alTitle">今日</div>
+        <div class="al-solar" id="alSolar"></div>
+      </div>
+      <div class="al-row"><span class="al-key yi">宜</span><div class="al-tags"><span class="al-tag">慢下来</span><span class="al-tag">发呆</span></div></div>
+      <div class="al-row"><span class="al-key bu">不宜</span><div class="al-tags"><span class="al-tag bu">自我审判</span><span class="al-tag bu">跟人比</span></div></div>
+    </div>
+    <div id="deckCover" class="deck-cover">
+      <div class="cover-grid"></div>
+      <div class="cover-mark"></div>
+      <div class="cover-title">今天的牌</div>
+      <div class="cover-tip">点一下，翻开</div>
+    </div>
+    <div id="deckWrap" style="display:none;">
+      <div class="deck-hint">上滑<b>做了</b> · 下滑<b>今天不做</b> · 左右滑<b>换一张</b> · 长按<b>先放着</b>。<br/>「做」和「不做」每天各最多 5 次。</div>
+      <div class="deck-count" id="swipeLeft">今天还能划 10 次</div>
+      <div class="deck" id="deck"></div>
+    </div>
+    <div class="summary" id="summary" style="display:none;">
+      <div class="summary-head"><span class="summary-title">今天划过的</span><span class="summary-note">只是留个记号</span></div>
+      <div class="summary-row" id="summaryRow"></div>
+    </div>
+  </div>
+
+  <!-- 任务 -->
+  <div class="page" id="page-task">
+    <div class="hero"><div class="title" style="font-size:22px;">生活碎片</div><div class="subtitle">今天想经过的，不用交作业</div></div>
+    <div class="section-block" id="taskBlock">
+      <span class="block-label">今天的决定</span>
+      <div class="mini-row" id="taskRow"></div>
+      <span class="hint-text">点一下可以重置，回到今天的牌里（在「今天」页它会重新出现）。</span>
+    </div>
+  </div>
+
+  <!-- 我的 -->
+  <div class="page" id="page-mine">
+    <div class="hero"><div class="title" style="font-size:22px;">抽屉</div><div class="subtitle">这里什么都不统计</div></div>
+    <div class="mine-pad">
+      <div class="mine-card">大橘卡片不是一个打卡工具。它没有连续天数、没有积分、没有提醒。<br/>你划过的每一张，都只是那天的一个记号。</div>
+      <div class="mine-card" id="mineStat">今天已划：0 张</div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" data-page="today">今天</div>
+    <div class="nav-item" data-page="task">生活碎片</div>
+    <div class="nav-item" data-page="mine">抽屉</div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ===== 卡池（节选自 data/cards.js，取基础卡 + 几个代表专属卡）===== */
+const CATEGORY_COLOR={sleep:"#3a5a8c",eat:"#e08a3c",move:"#17B890",work:"#2E7CF6",people:"#d96a9a",extra:"#8a93a6"};
+const CATEGORY_EMOJI={sleep:"🌙",eat:"🍚",move:"🚶",work:"📝",people:"💬",extra:"✶"};
+const CARDS=[
+ {id:"sleep_01",category:"sleep",name:"睡神",front:"今天可以睡到自然醒",back:"醒来的时间，不用向谁报备",weight:3,art:"_preview_assets/art_sleep_01.png"},
+ {id:"sleep_02",category:"sleep",name:"夜猫子",front:"今晚不必早睡",back:"夜里那几小时是你自己的",weight:3,art:"_preview_assets/art_sleep_02.png"},
+ {id:"sleep_03",category:"sleep",name:"回笼觉",front:"醒了也可以再躺回去",back:"第二次醒来也算醒来",weight:2,art:"_preview_assets/art_sleep_03.png"},
+ {id:"sleep_04",category:"sleep",name:"午睡卡",front:"下午随便找个地方眯一会儿",back:"白天睡过，不欠谁",weight:2,art:"_preview_assets/art_sleep_04.png"},
+ {id:"sleep_05",category:"sleep",name:"赖床卡",front:"先在床上赖一会儿，什么都不想",back:"今天从慢的开始",weight:1,art:"_preview_assets/art_sleep_05.png"},
+ {id:"eat_01",category:"eat",name:"好好吃一顿",front:"今天有一顿，坐下来好好吃",back:"这一顿没有别的任务",weight:3,art:"_preview_assets/art_eat_01.png"},
+ {id:"eat_02",category:"eat",name:"随便吃点",front:"凑合也行",back:"吃饱就算数",weight:3,art:"_preview_assets/art_eat_02.png"},
+ {id:"eat_03",category:"eat",name:"给自己做",front:"给自己弄点吃的，多麻烦都行",back:"有人认真伺候了你一顿",weight:2,art:"_preview_assets/art_eat_03.png"},
+ {id:"eat_04",category:"eat",name:"外卖豁免",front:"今天不用做饭",back:"不想动的日子也有饭吃",weight:2,art:"_preview_assets/art_eat_01.png"},
+ {id:"eat_05",category:"eat",name:"多吃一口",front:"想吃那个就吃那个",back:"不用解释为什么",weight:1,art:"_preview_assets/art_eat_05.png"},
+ {id:"move_01",category:"move",name:"下楼",front:"下楼走一圈，不为任何目标",back:"门外的风是真的",weight:3,art:"_preview_assets/art_move_01.png"},
+ {id:"move_02",category:"move",name:"跑步",front:"想跑就跑，不想跑就不跑",back:"身体今天动过了",weight:2,art:"_preview_assets/art_move_02.png"},
+ {id:"move_03",category:"move",name:"瑜伽拉伸",front:"随便是伸个懒腰也行",back:"骨头知道你还在",weight:2,art:"_preview_assets/art_move_03.png"},
+ {id:"move_04",category:"move",name:"骑行游泳",front:"出门往哪边都行",back:"路线不用有意义",weight:2,art:"_preview_assets/art_move_04.png"},
+ {id:"work_01",category:"work",name:"打开一下",front:"今天可以只看一眼招聘软件，不投",back:"看一眼也算面对过",weight:3,art:"_preview_assets/art_work_01.png"},
+ {id:"work_02",category:"work",name:"改一行简历",front:"改一个字就够了",back:"那份东西又像你一点了",weight:2,art:"_preview_assets/art_work_02.png"},
+ {id:"work_03",category:"work",name:"BOSS 卡",front:"可以已读不回那条消息",back:"不回，也是一种回复",weight:2,art:"_preview_assets/art_work_03.png"},
+ {id:"work_04",category:"work",name:"OPC 卡",front:"只想一件自己想做的事，不用落地",back:"想过，就已经发生过",weight:1,art:"_preview_assets/art_work_04.png"},
+ {id:"work_05",category:"work",name:"学习卡",front:"随便翻两页，不记进度",back:"没有考试在等你",weight:2,art:"_preview_assets/art_work_05.png"},
+ {id:"people_01",category:"people",name:"沉迷卡",front:"今天可以刷到不想刷为止",back:"时间没有白花，它就是被你用掉了",weight:3,art:"_preview_assets/art_people_01.png"},
+ {id:"people_02",category:"people",name:"游戏卡",front:"打一局，输赢都行",back:"今天有人陪你玩了一会儿",weight:3,art:"_preview_assets/art_people_02.png"},
+ {id:"people_03",category:"people",name:"聊天卡",front:"给谁发一句没头没尾的话",back:"那句话不用有下文",weight:2,art:"_preview_assets/art_people_03.png"},
+ {id:"people_04",category:"people",name:"恋爱卡",front:"跟喜欢的人多待一会儿",back:"不用报告今天做了什么",weight:2,art:"_preview_assets/art_people_04.png"},
+ {id:"people_05",category:"people",name:"陪伴卡",front:"陪父母或小孩待着，不说话也行",back:"有人在，就够了",weight:1,art:"_preview_assets/art_people_05.png"},
+ {id:"daily_01",category:"extra",name:"免解释卡",front:"今天不用向任何人解释",back:"包括不用向自己解释",weight:0,art:"_preview_assets/art_daily_01.png"},
+ {id:"monthly_03",category:"extra",name:"给以后",front:"留一张卡给以后某个不想解释的日子",back:"它会在那天自己出现",weight:0,art:"_preview_assets/art_monthly_03.png"}
+];
+
+/* ===== 存储（对齐 store.js 的 lc_user_cards / todayMarkedMap / getTodayAlbum / undoCardByRid）===== */
+const KEY="lc_user_cards";
+function pad(n){return (n<10?"0":"")+n;}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function getCards(){try{return JSON.parse(localStorage.getItem(KEY))||[];}catch(e){return [];}}
+function saveCards(a){localStorage.setItem(KEY,JSON.stringify(a));}
+function todayMarkedMap(){
+  const map={}, t=todayStr(), recs=getCards();
+  recs.forEach(r=>{ if(r&&r.drawnAt===t&&r.gesture) map[r._rid]=r.gesture; });
+  return map;
+}
+function getTodayAlbum(){
+  const t=todayStr(), out=[]; const groups=[{k:"up",l:"做了"},{k:"hold",l:"先放着"},{k:"down",l:"今天不做"}];
+  getCards().forEach(r=>{
+    if(!r||r.drawnAt!==t) return;
+    const g=groups.find(x=>x.k===r.gesture); if(!g) return;
+    out.push({rid:r._rid, id:r.cardId, name:r.name, status:g.l, gesture:g.k});
+  });
+  return out;
+}
+function undoCardByRid(rid){
+  const recs=getCards(); const r=recs.find(x=>x._rid===rid); if(r) r.gesture=null; saveCards(recs);
+}
+function markGesture(rid,gesture){
+  const recs=getCards(); const r=recs.find(x=>x._rid===rid); if(r) r.gesture=gesture; saveCards(recs);
+}
+function ensureDrawn(){
+  // 首次进入今天：按权重抽 3 张，写入 userCards（drawnAt today, gesture null）
+  const t=todayStr(); let recs=getCards();
+  const have=recs.filter(r=>r.drawnAt===t);
+  if(have.length>=3) return recs.filter(r=>r.drawnAt===t).slice(0,3);
+  const base=CARDS.filter(c=>c.weight>0);
+  const pool=[]; base.forEach(c=>{for(let i=0;i<c.weight;i++)pool.push(c);});
+  const picked=[];
+  while(picked.length<3){ const c=pool[Math.floor(Math.random()*pool.length)]; if(!picked.find(p=>p.id===c.id)) picked.push(c); if(picked.length>=Math.min(3,base.length))break; }
+  picked.forEach(c=>{ const rid="r"+Date.now()+"_"+Math.floor(Math.random()*1e4); recs.push({id:c.id,cardId:c.id,name:c.name,category:c.category,drawnAt:t,gesture:null,_rid:rid}); });
+  saveCards(recs);
+  return recs.filter(r=>r.drawnAt===t).slice(-3);
+}
+function findCard(cardId){return CARDS.find(c=>c.id===cardId);}
+
+/* ===== 划卡上限（对齐 index.js：做/不做 每天各最多 5 次）===== */
+const MAX_PER=5;
+let upCount=0, downCount=0;
+function leftCount(){ return Math.max(0,(MAX_PER-upCount)+(MAX_PER-downCount)); }
+function renderSwipeLeft(){
+  const el=document.getElementById("swipeLeft"); if(!el) return;
+  if(leftCount()>0){ el.textContent="今天还能划 "+leftCount()+" 次"; el.classList.remove("full"); }
+  else { el.textContent="今天划满啦，明天再来"; el.classList.add("full"); }
+}
+
+/* ===== 渲染：今天页牌堆 ===== */
+let session=[]; // [{rid,cardId,category,name,gone,gesture}]
+function buildSession(){
+  session=ensureDrawn().map(r=>({rid:r._rid,cardId:r.cardId,category:r.category,name:r.name}));
+  renderDeck();
+}
+function renderDeck(){
+  const marked=todayMarkedMap();
+  const deck=document.getElementById("deck"); deck.innerHTML="";
+  const remaining=session.filter(s=>!marked[s.rid]);
+  document.getElementById("deckCover").style.display=remaining.length?"none":"block";
+  document.getElementById("deckWrap").style.display=remaining.length?"block":"none";
+  if(!remaining.length){
+    deck.innerHTML='<div class="empty"><div class="empty-text">今天就这样也行</div></div>';
+    renderSummary(); return;
+  }
+  // 顶层 = 第一张未划
+  remaining.forEach((s,idx)=>{
+    const c=findCard(s.cardId); const isTop=(idx===0);
+    const slot=document.createElement("div");
+    slot.className="card-slot"+(isTop?" top":"");
+    slot.dataset.rid=s.rid;
+    slot.innerHTML=`
+      <div class="card-inner">
+        <div class="card-face card-front">
+          <img class="card-art" src="${c.art}" alt="${c.name}">
+          <div class="card-shade"></div>
+          <div class="card-body">
+            <div class="card-name">${c.name}</div>
+            <div class="card-front-text">${c.front}</div>
+            <div class="card-foot">${CATEGORY_LABEL[c.category]||""}</div>
+          </div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-back-text">${c.back}</div>
+        </div>
+      </div>
+      <div class="gesture-shield"></div>
+      <div class="grip"></div>
+      <div class="hint-badge"></div>`;
+    // 只有顶层卡可点：轻点翻面看背面。点别的卡不再「跳到第一张」，
+    // 避免整叠重排重建导致的抖动。
+    if(isTop){
+      slot.querySelector(".gesture-shield").addEventListener("click",()=>{
+        if(Math.abs(moveX)>10||Math.abs(moveY)>10) return; // 拖拽过，不触发翻面
+        slot.querySelector(".card-inner").classList.toggle("flipped");
+      });
+    }
+    if(isTop) bindTop(slot);
+    deck.appendChild(slot);
+  });
+  renderSummary();
+}
+const CATEGORY_LABEL={sleep:"睡",eat:"吃",move:"动",work:"事",people:"人间",extra:"专属"};
+
+/* ===== 手势 ===== */
+let topEl=null,startX=0,startY=0,moveX=0,moveY=0,dragging=false,longTimer=null,longFired=false;
+function bindTop(slot){
+  const shield=slot.querySelector(".gesture-shield");
+  shield.addEventListener("pointerdown",(e)=>{
+    e.preventDefault(); topEl=slot; startX=e.clientX; startY=e.clientY; moveX=0;moveY=0; dragging=true; longFired=false;
+    slot.classList.add("dragging");
+    longTimer=setTimeout(()=>{ longFired=true; slot.classList.remove("dragging"); doGesture("hold",slot); },550);
+  });
+}
+document.addEventListener("pointermove",(e)=>{
+  if(!dragging||longFired||!topEl) return;
+  moveX=e.clientX-startX; moveY=e.clientY-startY;
+  if(Math.abs(moveX)>8||Math.abs(moveY)>8) clearTimeout(longTimer);
+  topEl.style.transform=`translate(${moveX}px,${moveY}px) rotate(${moveX/22}deg)`;
+});
+document.addEventListener("pointerup",(e)=>{
+  if(!dragging||!topEl) return; dragging=false; clearTimeout(longTimer);
+  const slot=topEl; topEl=null; slot.classList.remove("dragging");
+  if(longFired){ moveX=0;moveY=0; return; }
+  const ax=Math.abs(moveX),ay=Math.abs(moveY);
+  if(ay>50&&ay>ax){ doGesture(moveY<0?"up":"down",slot); }
+  else if(ax>50){ doSwap(slot); }
+  else { slot.style.transform=""; }
+  moveX=0; moveY=0;
+});
+function doGesture(g,slot){
+  const rid=slot.dataset.rid; const c=findCard(session.find(s=>s.rid===rid).cardId);
+  if(g==="up"&&upCount>=MAX_PER){ toast("今天「做」已经划满啦"); return; }
+  if(g==="down"&&downCount>=MAX_PER){ toast("今天「不做」已经划满啦"); return; }
+  if(g==="up") upCount++; else if(g==="down") downCount++;
+  markGesture(rid,g);
+  const badge=slot.querySelector(".hint-badge");
+  badge.className="hint-badge show "+(g==="up"?"hint-up":"hint-down");
+  badge.textContent=(g==="up"?"做了 ✓":g==="down"?"今天不做":"先放着");
+  // 飞出动画
+  slot.style.transition="transform .35s ease, opacity .35s ease";
+  const dir=g==="up"?-1:g==="down"?1:0;
+  slot.style.transform=`translateY(${dir*420}px) rotate(${dir*12}deg)`; slot.style.opacity="0";
+  setTimeout(()=>{ renderDeck(); },360);
+  renderSwipeLeft();
+  if(g==="up") toast("记下了：做了");
+}
+function doSwap(slot){
+  // 换一张：从今天未划里再取一张不同 id 的替换顶层（模拟重抽）
+  const marked=todayMarkedMap();
+  const unused=CARDS.filter(c=>c.weight>0 && !session.find(s=>s.cardId===c.id && !marked[s.rid]));
+  if(!unused.length){ slot.style.transform=""; toast("今天没别的牌可换了"); return; }
+  const c=unused[Math.floor(Math.random()*unused.length)];
+  const rid="r"+Date.now()+"_"+Math.floor(Math.random()*1e4);
+  const t=todayStr(); let recs=getCards(); recs.push({id:c.id,cardId:c.id,name:c.name,category:c.category,drawnAt:t,gesture:null,_rid:rid}); saveCards(recs);
+  // 替换 session 顶层
+  const topIdx=session.findIndex(s=>!marked[s.rid]); if(topIdx>=0) session[topIdx]={rid,cardId:c.id,category:c.category,name:c.name};
+  toast("换了一张："+c.name);
+  renderDeck();
+}
+
+/* ===== 底部汇总（今天划过的 · 只读）===== */
+function renderSummary(){
+  const map=todayMarkedMap(); const row=document.getElementById("summaryRow"); const box=document.getElementById("summary");
+  const items=session.filter(s=>map[s.rid]);
+  if(!items.length){ box.style.display="none"; return; }
+  box.style.display="block"; row.innerHTML="";
+  items.forEach(s=>{
+    const c=findCard(s.cardId); const g=map[s.rid];
+    const d=document.createElement("div"); d.className="summary-card";
+    d.innerHTML=`<div class="art" style="background:${CATEGORY_COLOR[c.category]}22">${CATEGORY_EMOJI[c.category]}</div><div class="nm">${c.name}</div><div class="st ${g}">${g==="up"?"做了":g==="down"?"今天不做":"先放着"}</div>`;
+    row.appendChild(d);
+  });
+}
+
+/* ===== 任务页（今天的决定 · 可重置）===== */
+function renderTask(){
+  const album=getTodayAlbum(); const row=document.getElementById("taskRow"); const block=document.getElementById("taskBlock");
+  if(!album.length){ block.innerHTML='<span class="block-label">今天的决定</span><div class="empty-task">今天还没划过任何一张。<br/>去「今天」页翻牌吧。</div>'; return; }
+  row.innerHTML="";
+  album.forEach(a=>{
+    const c=findCard(a.id);
+    const m=document.createElement("div"); m.className="mini-card"; m.dataset.rid=a.rid;
+    m.innerHTML=`<div class="mini-name">${a.name}</div><div class="mini-status">${a.status}</div><div class="mini-reset">点一下重置</div>`;
+    m.addEventListener("click",()=>{
+      const rec=getCards().find(x=>x._rid===a.rid);
+      if(rec&&rec.gesture==="up") upCount=Math.max(0,upCount-1);
+      else if(rec&&rec.gesture==="down") downCount=Math.max(0,downCount-1);
+      m.classList.add("is-leaving");
+      setTimeout(()=>{ undoCardByRid(a.rid); renderTask(); renderDeck(); renderSwipeLeft(); toast("已重置：「"+a.name+"」回到今天的牌里"); },300);
+    });
+    row.appendChild(m);
+  });
+  // 同步我的页统计
+  document.getElementById("mineStat").textContent="今天已划："+album.length+" 张";
+}
+
+/* ===== 导航 ===== */
+document.querySelectorAll(".nav-item").forEach(n=>{
+  n.addEventListener("click",()=>{
+    document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));
+    n.classList.add("active");
+    const p=n.dataset.page;
+    document.querySelectorAll(".page").forEach(x=>x.classList.remove("show"));
+    document.getElementById("page-"+p).classList.add("show");
+    if(p==="task") renderTask();
+  });
+});
+
+/* ===== 工具 ===== */
+let toastTimer=null;
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),1400); }
+
+/* ===== 初始化 ===== */
+(function init(){
+  const d=new Date(); const wk=["日","一","二","三","四","五","六"][d.getDay()];
+  document.getElementById("alTitle").textContent=d.getMonth()+1+"月"+d.getDate()+"日";
+  document.getElementById("alSolar").textContent=d.getFullYear()+"年 · 星期"+wk;
+  document.getElementById("deckCover").addEventListener("click",()=>{ buildSession(); });
+  // 若今天已有划过的，直接进牌堆视图；否则等用户点封面
+  const t=todayStr(); const recs=getCards().filter(r=>r.drawnAt===t);
+  upCount=recs.filter(r=>r.gesture==="up").length;
+  downCount=recs.filter(r=>r.gesture==="down").length;
+  if(recs.length){ buildSession(); } else { document.getElementById("deckCover").style.display="block"; document.getElementById("deckWrap").style.display="none"; }
+  renderSwipeLeft();
+  renderTask();
+})();
+</script>
+</body>
+</html>

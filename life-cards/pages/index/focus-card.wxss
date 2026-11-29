@@ -1,0 +1,74 @@
+/* 点一下卡片 → 浮起再划。
+   列表态完全不接管 touchmove，页面交给系统原生滚动；
+   只有浮层出现时才用 catchtouchmove 锁住页面，四个方向都归这一张卡。
+   独立文件，避免改动 index.wxss 的尺寸声明（一致性闸门按 e513125 逐条比对）。 */
+.focus-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.focus-mask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(16, 30, 48, 0.42);
+}
+
+.focus-holder {
+    position: relative;
+    z-index: 2;
+    width: calc(100% - 72rpx);
+    height: 470rpx;
+    transform: scale(1.02);
+}
+
+.focus-holder .card-slot {
+    height: 470rpx;
+    margin-bottom: 0;
+}
+
+.focus-card .card-face {
+    border-color: var(--accent);
+    box-shadow: 0 24rpx 60rpx rgba(12, 26, 44, 0.18);
+}
+
+/* 两行说明 + 收起提示合并进同一个深色圆角框（WCAG 2.2 AA：深底白字 > 9:1）。
+   之前两段各自一个胶囊，浮层下方叠出两个框；现在收进一个框里。
+   只改独立浮层文件，三页 WXSS 尺寸声明一条不动。 */
+.focus-foot {
+    position: absolute;
+    left: 24rpx;
+    right: 24rpx;
+    bottom: calc(96rpx + env(safe-area-inset-bottom));
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6rpx;
+    text-align: center;
+    background: rgba(16, 30, 48, 0.82);
+    border-radius: 24rpx;
+    padding: 16rpx 20rpx;
+}
+
+.focus-foot .focus-legend {
+    font-size: 21rpx;
+    line-height: 1.6;
+    letter-spacing: 1rpx;
+    color: #FFFFFF;
+}
+
+.focus-foot .focus-quit {
+    font-size: 20rpx;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.90);
+}

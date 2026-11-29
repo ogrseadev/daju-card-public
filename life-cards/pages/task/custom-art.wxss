@@ -1,0 +1,97 @@
+/* 自定义卡背景图：独立文件，不改动 task.wxss 里已有的尺寸声明。
+   落盘图规格 750×520（≈1.4426）——按首页卡片实际显示比例，不是内置插画的 2:3。
+   预览框按同一比例，所见即首页所见；用横框是这次修「照片放首页被切掉上下」的关键。 */
+
+/* 表单变长后允许自己滚，避免小屏上保存按钮被挤出浮层 */
+.create-form {
+    max-height: 62vh;
+    overflow-y: auto;
+}
+
+.art-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 24rpx;
+}
+
+/* 首页卡片比例取景预览：176×122（678:470 ≈ 1.4426），所见即首页所见 */
+.art-slot {
+    position: relative;
+    box-sizing: border-box;
+    width: 176rpx;
+    height: 122rpx;
+    border: 1rpx dashed var(--accent);
+    border-radius: 12rpx;
+    background: var(--accent-soft);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.art-slot.has-art {
+    border-style: solid;
+    border-color: var(--line);
+    background: var(--paper);
+}
+
+.art-slot-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.art-slot-plus {
+    font-size: 40rpx;
+    line-height: 1;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.art-slot-text {
+    margin-top: 12rpx;
+    font-size: 20rpx;
+    letter-spacing: 1rpx;
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.art-side {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-left: 22rpx;
+    padding-top: 8rpx;
+}
+
+.art-link {
+    padding: 10rpx 0;
+}
+
+.art-link-text {
+    font-size: 23rpx;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.art-note {
+    margin-top: 12rpx;
+    font-size: 20rpx;
+    line-height: 1.6;
+    color: var(--ink-3);
+    font-weight: 500;
+}
+
+/* 补裁用的离屏画布：留在视口内但不可见（display:none / 完全移出屏幕
+   在部分机型上会导出空白），画布内部尺寸由 JS 设成 750×520。 */
+.art-crop-canvas {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 3rpx;
+    height: 2rpx;
+    opacity: 0.01;
+    pointer-events: none;
+    z-index: -1;
+}
